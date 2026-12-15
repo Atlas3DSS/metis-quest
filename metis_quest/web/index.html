@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper-day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metis Quest -- Double-Blind Field Audit PoC</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to interactive audit grid</a>
+  <div class="crimson-bar" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <p class="masthead-kicker">ZERO-CLOUD DOUBLE-BLIND CIVIC AUDIT POC</p>
+        <h1 class="masthead-title">Metis Quest</h1>
+      </div>
+      <div class="masthead-actions">
+        <button id="theme-toggle" class="btn btn-quiet" type="button" aria-pressed="false">
+          Soft Dark
+        </button>
+        <button id="verify-btn" class="btn btn-quiet" type="button">
+          Verify Ledger
+        </button>
+      </div>
+    </div>
+
+    <div class="provenance-rail" aria-label="Privacy and integrity invariants">
+      <span class="pill pill-blind">Walker A != Walker B</span>
+      <span class="meta-item">raw_pii_stored: false</span>
+      <span class="meta-item">biometrics_required: false</span>
+      <span class="meta-item">certifies_zero_unknowns: false</span>
+      <span id="ledger-head-pill" class="meta-item">head: 0000000000000000</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <section class="card control-bar" aria-label="Cartridge and blind walker controls">
+      <div class="control-group">
+        <span class="filter-label">Cartridge</span>
+        <div class="chip-row" role="group" aria-label="Select audit cartridge">
+          <button id="cart-ada" class="chip-btn" type="button" data-cartridge="ada_sidewalk_curb_v1" aria-pressed="true">
+            ADA Sidewalks (28 CFR Part 35)
+          </button>
+          <button id="cart-bead" class="chip-btn" type="button" data-cartridge="broadband_bead_v1" aria-pressed="false">
+            Broadband BEAD Fabric
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="filter-label">Active Blind Walker</span>
+        <div class="chip-row" role="group" aria-label="Switch pseudonymous walker mode">
+          <button class="chip-btn walker-preset" type="button" data-walker="walker_alpha" aria-pressed="true">
+            Walker A
+          </button>
+          <button class="chip-btn walker-preset" type="button" data-walker="walker_beta" aria-pressed="false">
+            Walker B
+          </button>
+          <button class="chip-btn walker-preset" type="button" data-walker="walker_gamma" aria-pressed="false">
+            Walker C (Tie-Breaker)
+          </button>
+        </div>
+        <div class="custom-walker-row">
+          <label for="custom-walker-input" class="sr-only">Custom pseudonymous walker ID</label>
+          <input id="custom-walker-input" class="search-input" type="text" maxlength="48" placeholder="Custom walker alias (salted locally)">
+          <button id="apply-walker-btn" class="btn btn-quiet" type="button">Use Alias</button>
+        </div>
+      </div>
+
+      <div class="control-meta-row">
+        <span id="walker-hash-badge" class="pill pill-in-audit">walker_hash: --</span>
+        <span id="quota-badge" class="meta-item">Epoch 1 quota: --</span>
+        <button id="advance-epoch-btn" class="btn btn-quiet" type="button">+1 Epoch (Test Staleness TTL)</button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="inline-note" role="status" aria-live="polite">
+      Select any public-asset corner or rural location tile to record a blind observation.
+    </div>
+
+    <section class="workspace-grid" aria-label="Neighborhood grid and blind observation form">
+      <div class="card map-panel">
+        <div class="section-header">
+          <h2 id="cartridge-title" class="section-title">Neighborhood Map</h2>
+          <span id="cartridge-claim-meta" class="section-meta">Official claim: --</span>
+        </div>
+        <p id="cartridge-subtitle" class="card-delta">Synthetic public-safe grid. Official state map marks all tiles compliant.</p>
+
+        <div class="svg-wrap">
+          <svg id="tile-map-svg" viewBox="0 0 760 460" role="img" aria-label="Interactive synthetic neighborhood audit grid"></svg>
+        </div>
+
+        <div class="legend-row" aria-label="Tile status legend">
+          <span class="pill pill-blind">[ ] Unchecked</span>
+          <span class="pill pill-in-audit">[?] In Blind Audit</span>
+          <span class="pill pill-killed">[!] Verified Seam</span>
+          <span class="pill pill-survived">[+] Verified Compliant</span>
+          <span class="pill pill-mixed">[~] Brine Contested</span>
+          <span class="pill pill-quarantine">[X] Collusion Flagged</span>
+        </div>
+      </div>
+
+      <aside class="card audit-panel" aria-label="Blind field observation panel">
+        <div class="section-header">
+          <h2 class="section-title">Blind Field Audit</h2>
+          <span id="selected-tile-state" class="pill pill-blind">NO TILE SELECTED</span>
+        </div>
+
+        <div id="tile-detail-empty" class="calm-empty card">
+          <p class="card-body">Click or press Enter on any tile on the SVG map to inspect its official state claim and submit a blind on-foot observation.</p>
+        </div>
+
+        <div id="tile-detail-body" hidden>
+          <p class="rubric" id="tile-zone-text">ZONE</p>
+          <h3 class="card-title" id="tile-id-heading">TILE-ID</h3>
+          <p class="card-delta" id="tile-corridor-text">Corridor</p>
+          <p class="meta-code" id="tile-claim-text">Official Map Claim: --</p>
+
+          <div id="blind-seal-notice" class="card-wwcs-mini" hidden>
+            <strong>BLIND SEAL ACTIVE:</strong> Prior walker label is hidden by both server and ledger inspector until independent consensus is reached.
+          </div>
+
+          <div id="self-verify-warning" class="alert-banner" hidden>
+            Self-verification blocked (Walker B != Walker A). Switch active walker mode above to audit this tile blindly.
+          </div>
+
+          <div id="verified-consensus-box" class="inline-note" hidden></div>
+
+          <form id="observe-form" class="observe-form">
+            <fieldset class="choice-fieldset">
+              <legend class="filter-label">Select Your Independent On-Foot Observation</legend>
+              <div id="label-choices" class="choice-stack"></div>
+            </fieldset>
+            <button id="submit-obs-btn" class="btn btn-primary" type="submit">
+              Record Blind Observation
+            </button>
+          </form>
+        </div>
+      </aside>
+    </section>
+
+    <section class="inspector-shell" aria-label="Exports, verified ledger, scoreboard, and limits">
+      <nav class="primary-nav" role="tablist" aria-label="Inspector views">
+        <button class="nav-tab" type="button" role="tab" id="tab-digest" aria-selected="true" aria-controls="panel-digest">
+          Work-Order Digest
+        </button>
+        <button class="nav-tab" type="button" role="tab" id="tab-ledger" aria-selected="false" aria-controls="panel-ledger">
+          Verified Ledger Chain
+        </button>
+        <button class="nav-tab" type="button" role="tab" id="tab-guards" aria-selected="false" aria-controls="panel-guards">
+          Stewards &amp; Guards
+        </button>
+        <button class="nav-tab" type="button" role="tab" id="tab-limits" aria-selected="false" aria-controls="panel-limits">
+          What We Cannot Say
+        </button>
+      </nav>
+
+      <div id="panel-digest" class="card tab-panel" role="tabpanel" aria-labelledby="tab-digest">
+        <div class="section-header">
+          <h2 class="section-title">Municipal / State Work-Order Pack</h2>
+          <span id="digest-word-meta" class="section-meta">0 / 400 words</span>
+        </div>
+        <div class="export-actions">
+          <a id="download-geojson" class="btn btn-primary" href="/api/export.geojson?cartridge=ada_sidewalk_curb_v1" download>
+            Download GeoJSON
+          </a>
+          <a id="download-csv" class="btn btn-quiet" href="/api/export.csv?cartridge=ada_sidewalk_curb_v1" download>
+            Download CSV
+          </a>
+        </div>
+        <pre id="digest-preview" class="digest-pre">Loading Work-Order Digest...</pre>
+      </div>
+
+      <div id="panel-ledger" class="card tab-panel" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+        <div class="section-header">
+          <h2 class="section-title">Append-Only Verified Ledger Inspector</h2>
+          <span id="ledger-verify-badge" class="pill pill-survived">CHAIN UNCHECKED</span>
+        </div>
+        <p class="card-delta">
+          SQLite WAL with BEFORE UPDATE/DELETE triggers, canonical SHA-256 chain with per-entry blinding nonce, and &lt; 400 B RFC-8259 receipts.
+          Labels, hashes, and byte lengths for in-audit, contested, or quarantined tiles remain sealed here until consensus.
+        </p>
+        <div id="ledger-verify-summary" class="meta-code"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Tile</th>
+                <th>Walker Hash</th>
+                <th>State</th>
+                <th>Label (Blind-Sealed)</th>
+                <th>Bytes</th>
+                <th>Receipt Hash</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-guards" class="card tab-panel" role="tabpanel" aria-labelledby="tab-guards" hidden>
+        <div class="section-header">
+          <h2 class="section-title">Neighborhood Stewards &amp; Anti-Gaming Counters</h2>
+          <span id="r-to-w-badge" class="pill pill-survived">r_to_w: 0</span>
+        </div>
+        <div id="stats-grid" class="stats-grid"></div>
+        <h3 class="subsection-title">Pseudonymous Steward Scoreboard</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pseudonymous Walker Hash</th>
+                <th>Verified Steward Points</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-limits" class="card tab-panel" role="tabpanel" aria-labelledby="tab-limits" hidden>
+        <div class="section-header">
+          <h2 class="section-title">What We Cannot Say</h2>
+          <span class="pill pill-mixed">certifies_zero_unknowns: false</span>
+        </div>
+        <ul class="limits-list">
+          <li><strong>Rotating Sybil ceiling:</strong> Non-biometric repeated-pair guards catch repeated colluding pairs (k &gt;= 3), not large rotating rings minting fresh pseudonymous IDs per tile without external social or municipal anchoring.</li>
+          <li><strong>Rural cold-start stall:</strong> Low walker density leaves real single-walker defects trapped in IN_AUDIT without a blind second walker.</li>
+          <li><strong>Repair-churn staleness:</strong> Field repairs after verification age out prior seams; TTL flags aged work orders for blind re-audit without deleting historical receipts.</li>
+          <li><strong>Synthetic coordinates:</strong> Built-in cartridges use synthetic public-safe snapped IDs and store zero raw PII, zero biometrics, and zero continuous GPS traces.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

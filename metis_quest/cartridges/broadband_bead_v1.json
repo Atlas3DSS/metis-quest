@@ -1,0 +1,67 @@
+{
+  "cartridge_id": "broadband_bead_v1",
+  "title": "Rural Broadband BEAD Fabric Audit",
+  "domain": "fcc_bead_challenge",
+  "authority_reference": "IIJA BEAD Challenge Process / FCC Location Fabric",
+  "official_claim_label": "BLOCK_SERVED",
+  "official_source": "Synthetic Broadband Flattened Census-Block Layer v2025",
+  "export_pack_name": "BEAD Challenge Evidence Pack",
+  "synthetic_dataset": true,
+  "synthetic_crs_note": "Synthetic public-safe grid coordinates near null-island offset; zero real subscriber addresses or PII.",
+  "pass_label": "pass_served",
+  "pass_description": "Observed availability, >= 100/20 Mbps throughput, and <= 100 ms latency match served status.",
+  "defect_labels": [
+    {
+      "code": "service_denied",
+      "short_label": "Service Denied",
+      "description": "Provider declines standard installation despite block-served claim.",
+      "authority_code": "BEAD-A-AVAIL",
+      "work_order_action": "Submit BEAD Availability Challenge (Type A) to reclassify unserved."
+    },
+    {
+      "code": "speed_below_100_20",
+      "short_label": "Speed < 100/20 Mbps",
+      "description": "Repeatable speed measurements fall below 100 Mbps down or 20 Mbps up.",
+      "authority_code": "BEAD-S-SPEED",
+      "work_order_action": "Submit BEAD Speed Challenge (Type S) with three-day test logs."
+    },
+    {
+      "code": "latency_gt_100ms",
+      "short_label": "Latency > 100 ms",
+      "description": "Round-trip latency exceeds 100 ms BEAD reliability ceiling.",
+      "authority_code": "BEAD-L-LATENCY",
+      "work_order_action": "Submit BEAD Latency Challenge (Type L) for underserved review."
+    },
+    {
+      "code": "missing_fabric_structure",
+      "short_label": "Missing Fabric Unit",
+      "description": "Occupied serviceable structure absent from FCC Location Fabric.",
+      "authority_code": "BEAD-F-FABRIC",
+      "work_order_action": "Submit Location Fabric Addition Challenge for missing BSL ID."
+    }
+  ],
+  "grid_cols": 5,
+  "grid_rows": 4,
+  "tiles": [
+    {"tile_id": "BEAD-LOC-001", "zone": "River Valley Block", "corridor_label": "SYN-BLK-101 Anchor A", "grid_x": 0, "grid_y": 0, "geojson_lon": 0.110, "geojson_lat": 0.040, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-002", "zone": "River Valley Block", "corridor_label": "SYN-BLK-101 Spur B", "grid_x": 1, "grid_y": 0, "geojson_lon": 0.120, "geojson_lat": 0.040, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "service_denied", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-003", "zone": "River Valley Block", "corridor_label": "SYN-BLK-101 Spur C", "grid_x": 2, "grid_y": 0, "geojson_lon": 0.130, "geojson_lat": 0.040, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "speed_below_100_20", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-004", "zone": "River Valley Block", "corridor_label": "SYN-BLK-101 Spur D", "grid_x": 3, "grid_y": 0, "geojson_lon": 0.140, "geojson_lat": 0.040, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-005", "zone": "River Valley Block", "corridor_label": "SYN-BLK-101 Spur E", "grid_x": 4, "grid_y": 0, "geojson_lon": 0.150, "geojson_lat": 0.040, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "missing_fabric_structure", "rubric_ambiguity_risk": true},
+    {"tile_id": "BEAD-LOC-006", "zone": "Ridge Spur Block", "corridor_label": "SYN-BLK-102 Anchor A", "grid_x": 0, "grid_y": 1, "geojson_lon": 0.110, "geojson_lat": 0.030, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-007", "zone": "Ridge Spur Block", "corridor_label": "SYN-BLK-102 Drop B", "grid_x": 1, "grid_y": 1, "geojson_lon": 0.120, "geojson_lat": 0.030, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "latency_gt_100ms", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-008", "zone": "Ridge Spur Block", "corridor_label": "SYN-BLK-102 Drop C", "grid_x": 2, "grid_y": 1, "geojson_lon": 0.130, "geojson_lat": 0.030, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "service_denied", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-009", "zone": "Ridge Spur Block", "corridor_label": "SYN-BLK-102 Drop D", "grid_x": 3, "grid_y": 1, "geojson_lon": 0.140, "geojson_lat": 0.030, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "speed_below_100_20", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-010", "zone": "Ridge Spur Block", "corridor_label": "SYN-BLK-102 Drop E", "grid_x": 4, "grid_y": 1, "geojson_lon": 0.150, "geojson_lat": 0.030, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-011", "zone": "Mill Creek Block", "corridor_label": "SYN-BLK-103 Anchor A", "grid_x": 0, "grid_y": 2, "geojson_lon": 0.110, "geojson_lat": 0.020, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-012", "zone": "Mill Creek Block", "corridor_label": "SYN-BLK-103 Hollow B", "grid_x": 1, "grid_y": 2, "geojson_lon": 0.120, "geojson_lat": 0.020, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-013", "zone": "Mill Creek Block", "corridor_label": "SYN-BLK-103 Hollow C", "grid_x": 2, "grid_y": 2, "geojson_lon": 0.130, "geojson_lat": 0.020, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "service_denied", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-014", "zone": "Mill Creek Block", "corridor_label": "SYN-BLK-103 Hollow D", "grid_x": 3, "grid_y": 2, "geojson_lon": 0.140, "geojson_lat": 0.020, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "latency_gt_100ms", "rubric_ambiguity_risk": true},
+    {"tile_id": "BEAD-LOC-015", "zone": "Mill Creek Block", "corridor_label": "SYN-BLK-103 Hollow E", "grid_x": 4, "grid_y": 2, "geojson_lon": 0.150, "geojson_lat": 0.020, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-016", "zone": "Timber Road Block", "corridor_label": "SYN-BLK-104 Anchor A", "grid_x": 0, "grid_y": 3, "geojson_lon": 0.110, "geojson_lat": 0.010, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-017", "zone": "Timber Road Block", "corridor_label": "SYN-BLK-104 Fork B", "grid_x": 1, "grid_y": 3, "geojson_lon": 0.120, "geojson_lat": 0.010, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "speed_below_100_20", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-018", "zone": "Timber Road Block", "corridor_label": "SYN-BLK-104 Fork C", "grid_x": 2, "grid_y": 3, "geojson_lon": 0.130, "geojson_lat": 0.010, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "missing_fabric_structure", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-019", "zone": "Timber Road Block", "corridor_label": "SYN-BLK-104 Fork D", "grid_x": 3, "grid_y": 3, "geojson_lon": 0.140, "geojson_lat": 0.010, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false},
+    {"tile_id": "BEAD-LOC-020", "zone": "Timber Road Block", "corridor_label": "SYN-BLK-104 Fork E", "grid_x": 4, "grid_y": 3, "geojson_lon": 0.150, "geojson_lat": 0.010, "official_map_claim": "BLOCK_SERVED", "ground_truth_label": "pass_served", "rubric_ambiguity_risk": false}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "cartridge_id": "ada_sidewalk_curb_v1",
+  "title": "ADA Sidewalk and Curb Ramp Audit",
+  "domain": "municipal_ada_title_ii",
+  "authority_reference": "ADA Title II (28 CFR Part 35) / 2023 PROWAG (36 CFR Part 1190)",
+  "official_claim_label": "COMPLIANT",
+  "official_source": "Synthetic Municipal GIS Sidewalk Layer v2025",
+  "export_pack_name": "ADA Title II Transition Plan Work-Order Pack",
+  "synthetic_dataset": true,
+  "synthetic_crs_note": "Synthetic public-safe grid coordinates near null-island offset; zero real street addresses or PII.",
+  "pass_label": "pass_compliant",
+  "pass_description": "Curb ramp, clear width, lip height, and audio signal match ADA Title II criteria.",
+  "defect_labels": [
+    {
+      "code": "missing_curb_ramp",
+      "short_label": "Missing Curb Ramp",
+      "description": "No curb ramp at marked crossing (28 CFR 35.151(i)).",
+      "authority_code": "ADA-35.151-RAMP",
+      "work_order_action": "Install compliant directional curb ramp with detectable warnings."
+    },
+    {
+      "code": "vertical_lip_gt_1in",
+      "short_label": "Vertical Lip > 1 in",
+      "description": "Gutter or panel surface discontinuity exceeds 1 inch (2023 PROWAG R302.6).",
+      "authority_code": "ADA-PROWAG-R302.6",
+      "work_order_action": "Grind or re-pour surface seam to <= 0.25 inch flush transition."
+    },
+    {
+      "code": "obstruction_width_lt_36in",
+      "short_label": "Clear Width < 36 in",
+      "description": "Fixed utility pole, sign, or heave narrows clear path below 36 inches (2023 PROWAG R302.2).",
+      "authority_code": "ADA-PROWAG-R302.2",
+      "work_order_action": "Relocate obstruction or widen pedestrian access route to >= 48 inches."
+    },
+    {
+      "code": "broken_audio_signal",
+      "short_label": "Broken Audio Signal",
+      "description": "Audible pedestrian signal pushbutton or locator tone inoperable.",
+      "authority_code": "ADA-PROWAG-R209",
+      "work_order_action": "Repair or replace APS speaker unit and verify tactile arrow."
+    }
+  ],
+  "grid_cols": 5,
+  "grid_rows": 4,
+  "tiles": [
+    {"tile_id": "ADA-CORNER-001", "zone": "North Civic Grid", "corridor_label": "1st Ave and Cedar Walk", "grid_x": 0, "grid_y": 0, "geojson_lon": 0.010, "geojson_lat": 0.040, "official_map_claim": "COMPLIANT", "ground_truth_label": "missing_curb_ramp", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-002", "zone": "North Civic Grid", "corridor_label": "1st Ave and Birch Walk", "grid_x": 1, "grid_y": 0, "geojson_lon": 0.020, "geojson_lat": 0.040, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-003", "zone": "North Civic Grid", "corridor_label": "1st Ave and Alder Walk", "grid_x": 2, "grid_y": 0, "geojson_lon": 0.030, "geojson_lat": 0.040, "official_map_claim": "COMPLIANT", "ground_truth_label": "vertical_lip_gt_1in", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-004", "zone": "North Civic Grid", "corridor_label": "1st Ave and Elm Walk", "grid_x": 3, "grid_y": 0, "geojson_lon": 0.040, "geojson_lat": 0.040, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-005", "zone": "North Civic Grid", "corridor_label": "1st Ave and Oak Walk", "grid_x": 4, "grid_y": 0, "geojson_lon": 0.050, "geojson_lat": 0.040, "official_map_claim": "COMPLIANT", "ground_truth_label": "obstruction_width_lt_36in", "rubric_ambiguity_risk": true},
+    {"tile_id": "ADA-CORNER-006", "zone": "Transit Corridor", "corridor_label": "2nd Ave and Cedar Walk", "grid_x": 0, "grid_y": 1, "geojson_lon": 0.010, "geojson_lat": 0.030, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-007", "zone": "Transit Corridor", "corridor_label": "2nd Ave and Birch Walk", "grid_x": 1, "grid_y": 1, "geojson_lon": 0.020, "geojson_lat": 0.030, "official_map_claim": "COMPLIANT", "ground_truth_label": "broken_audio_signal", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-008", "zone": "Transit Corridor", "corridor_label": "2nd Ave and Alder Walk", "grid_x": 2, "grid_y": 1, "geojson_lon": 0.030, "geojson_lat": 0.030, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-009", "zone": "Transit Corridor", "corridor_label": "2nd Ave and Elm Walk", "grid_x": 3, "grid_y": 1, "geojson_lon": 0.040, "geojson_lat": 0.030, "official_map_claim": "COMPLIANT", "ground_truth_label": "missing_curb_ramp", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-010", "zone": "Transit Corridor", "corridor_label": "2nd Ave and Oak Walk", "grid_x": 4, "grid_y": 1, "geojson_lon": 0.050, "geojson_lat": 0.030, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-011", "zone": "School Walkshed", "corridor_label": "3rd Ave and Cedar Walk", "grid_x": 0, "grid_y": 2, "geojson_lon": 0.010, "geojson_lat": 0.020, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-012", "zone": "School Walkshed", "corridor_label": "3rd Ave and Birch Walk", "grid_x": 1, "grid_y": 2, "geojson_lon": 0.020, "geojson_lat": 0.020, "official_map_claim": "COMPLIANT", "ground_truth_label": "obstruction_width_lt_36in", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-013", "zone": "School Walkshed", "corridor_label": "3rd Ave and Alder Walk", "grid_x": 2, "grid_y": 2, "geojson_lon": 0.030, "geojson_lat": 0.020, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-014", "zone": "School Walkshed", "corridor_label": "3rd Ave and Elm Walk", "grid_x": 3, "grid_y": 2, "geojson_lon": 0.040, "geojson_lat": 0.020, "official_map_claim": "COMPLIANT", "ground_truth_label": "vertical_lip_gt_1in", "rubric_ambiguity_risk": true},
+    {"tile_id": "ADA-CORNER-015", "zone": "School Walkshed", "corridor_label": "3rd Ave and Oak Walk", "grid_x": 4, "grid_y": 2, "geojson_lon": 0.050, "geojson_lat": 0.020, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-016", "zone": "Clinic District", "corridor_label": "4th Ave and Cedar Walk", "grid_x": 0, "grid_y": 3, "geojson_lon": 0.010, "geojson_lat": 0.010, "official_map_claim": "COMPLIANT", "ground_truth_label": "broken_audio_signal", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-017", "zone": "Clinic District", "corridor_label": "4th Ave and Birch Walk", "grid_x": 1, "grid_y": 3, "geojson_lon": 0.020, "geojson_lat": 0.010, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-018", "zone": "Clinic District", "corridor_label": "4th Ave and Alder Walk", "grid_x": 2, "grid_y": 3, "geojson_lon": 0.030, "geojson_lat": 0.010, "official_map_claim": "COMPLIANT", "ground_truth_label": "missing_curb_ramp", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-019", "zone": "Clinic District", "corridor_label": "4th Ave and Elm Walk", "grid_x": 3, "grid_y": 3, "geojson_lon": 0.040, "geojson_lat": 0.010, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false},
+    {"tile_id": "ADA-CORNER-020", "zone": "Clinic District", "corridor_label": "4th Ave and Oak Walk", "grid_x": 4, "grid_y": 3, "geojson_lon": 0.050, "geojson_lat": 0.010, "official_map_claim": "COMPLIANT", "ground_truth_label": "pass_compliant", "rubric_ambiguity_risk": false}
+  ]
+}
