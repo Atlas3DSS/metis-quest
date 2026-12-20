@@ -1,4 +1,9 @@
-"""Cartridge definitions, validation, and municipal/state work-order exporters."""
+"""Cartridge definitions, validation, and work-order exporters.
+
+Loads built-in civic audit cartridges from JSON and exports monotonically
+promoted verified seams as RFC 7946 GeoJSON, RFC 4180 CSV, and bounded
+under-400-word Markdown work-order digests.
+"""
 
 from __future__ import annotations
 
@@ -17,11 +22,21 @@ DIGEST_WORD_CAP = 400
 
 
 class CartridgeError(ValueError):
-    """Raised when a cartridge definition is missing or malformed."""
+    """Raised when a cartridge definition or export pack is invalid."""
 
 
 @dataclass(frozen=True)
 class DefectSpec:
+    """Specification for a single auditable defect label in a cartridge.
+
+    Attributes:
+        code: Machine-readable defect label identifier.
+        short_label: Concise UI display title for the defect.
+        description: Field rubric description for walkers.
+        authority_code: Regulatory or challenge-process citation code.
+        work_order_action: Recommended remediation action for exports.
+    """
+
     code: str
     short_label: str
     description: str
@@ -31,6 +46,22 @@ class DefectSpec:
 
 @dataclass(frozen=True)
 class TileSpec:
+    """Specification for a coarse public-asset tile inside a cartridge.
+
+    Attributes:
+        tile_id: Validated coarse public-asset tile identifier.
+        zone: Neighborhood or block zone label.
+        corridor_label: Synthetic corridor or anchor label.
+        grid_x: Zero-based grid column index.
+        grid_y: Zero-based grid row index.
+        geojson_lon: Synthetic longitude for GeoJSON point export.
+        geojson_lat: Synthetic latitude for GeoJSON point export.
+        official_map_claim: Official state or municipal map claim tested.
+        ground_truth_label: Simulation-only ground truth label (never exposed
+            by public metadata or blind tile views).
+        rubric_ambiguity_risk: Whether the tile is borderline under the rubric.
+    """
+
     tile_id: str
     zone: str
     corridor_label: str
@@ -45,6 +76,26 @@ class TileSpec:
 
 @dataclass(frozen=True)
 class Cartridge:
+    """Immutable civic audit cartridge definition and metadata helper.
+
+    Attributes:
+        cartridge_id: Unique built-in cartridge identifier.
+        title: Human-readable title of the audit domain.
+        domain: Domain taxonomy identifier.
+        authority_reference: Statute or regulatory reference tested.
+        official_claim_label: Default official claim challenged by walkers.
+        official_source: Description of the synthetic official map layer.
+        export_pack_name: Name attached to exported work-order packs.
+        synthetic_dataset: True when the cartridge uses synthetic fixtures.
+        synthetic_crs_note: Note documenting synthetic coordinate safety.
+        pass_label: Label indicating the tile matches the official claim.
+        pass_description: Rubric description for compliant tiles.
+        defect_specs: Tuple of supported defect label specifications.
+        grid_cols: Number of columns in the tile grid.
+        grid_rows: Number of rows in the tile grid.
+        tiles: Ordered tuple of tile specifications in the cartridge.
+    """
+
     cartridge_id: str
     title: str
     domain: str
@@ -63,20 +114,29 @@ class Cartridge:
 
     @property
     def defect_codes(self) -> tuple[str, ...]:
+        """Return ordered defect label codes defined by this cartridge."""
         return tuple(d.code for d in self.defect_specs)
 
     @property
     def valid_labels(self) -> frozenset[str]:
+        """Return the set of all valid labels (pass plus defect codes)."""
         return frozenset((self.pass_label, *self.defect_codes))
 
     def defect_map(self) -> dict[str, DefectSpec]:
+        """Return a mapping from defect code to its ``DefectSpec``."""
         return {d.code: d for d in self.defect_specs}
 
     def tile_map(self) -> dict[str, TileSpec]:
+        """Return a mapping from ``tile_id`` to its ``TileSpec``."""
         return {t.tile_id: t for t in self.tiles}
 
     def public_metadata(self) -> dict[str, Any]:
-        """Public metadata view (never exposes sim-only ground_truth_label)."""
+        """Return public metadata without simulation-only ground truth.
+
+        Returns:
+            JSON-serializable dictionary of cartridge descriptors and rubric
+            definitions.
+        """
         return {
             "cartridge_id": self.cartridge_id,
             "title": self.title,
@@ -106,9 +166,22 @@ class Cartridge:
 
 
 def load_cartridge(cartridge_id: str) -> Cartridge:
+    """Load and validate a built-in civic cartridge from JSON.
+
+    Args:
+        cartridge_id: Identifier listed in ``BUILTIN_CARTRIDGE_IDS``.
+
+    Returns:
+        Validated ``Cartridge`` instance.
+
+    Raises:
+        CartridgeError: If the cartridge ID is unknown, missing on disk,
+            malformed, contains duplicate tile IDs, or uses invalid labels.
+    """
     if cartridge_id not in BUILTIN_CARTRIDGE_IDS:
         raise CartridgeError(
-            f"Unknown cartridge {cartridge_id!r}; expected one of {BUILTIN_CARTRIDGE_IDS}."
+            f"Unknown cartridge {cartridge_id!r}; expected one of "
+            f"{BUILTIN_CARTRIDGE_IDS}."
         )
     path = CARTRIDGE_DIR / f"{cartridge_id}.json"
     if not path.is_file():
@@ -141,7 +214,9 @@ def load_cartridge(cartridge_id: str) -> Cartridge:
         seen_ids.add(tid)
         gt = str(t["ground_truth_label"])
         if gt not in valid:
-            raise CartridgeError(f"Invalid ground_truth_label {gt!r} on {tid}.")
+            raise CartridgeError(
+                f"Invalid ground_truth_label {gt!r} on {tid}."
+            )
         tiles_list.append(
             TileSpec(
                 tile_id=tid,
@@ -177,10 +252,23 @@ def load_cartridge(cartridge_id: str) -> Cartridge:
 
 
 def load_all_cartridges() -> dict[str, Cartridge]:
+    """Load all built-in cartridges keyed by ``cartridge_id``.
+
+    Returns:
+        Dictionary mapping each built-in cartridge ID to its ``Cartridge``.
+    """
     return {cid: load_cartridge(cid) for cid in BUILTIN_CARTRIDGE_IDS}
 
 
 def _csv_safe(value: Any) -> str:
+    """Neutralize spreadsheet formula prefixes in exported CSV cells.
+
+    Args:
+        value: Cell value to stringify and sanitize.
+
+    Returns:
+        Formula-safe string suitable for RFC 4180 CSV emission.
+    """
     text = str(value)
     if text and text[0] in ("=", "+", "-", "@"):
         return "'" + text
@@ -193,7 +281,17 @@ def export_geojson(
     *,
     ledger_head_hash: str,
 ) -> dict[str, Any]:
-    """Build RFC 7946 FeatureCollection containing only monotonically promoted Verified Seams."""
+    """Build an RFC 7946 FeatureCollection for promoted Verified Seams.
+
+    Args:
+        cartridge: Cartridge definition owning the verified seams.
+        verified_seams: Promoted seam records from the engine/ledger.
+        ledger_head_hash: Public ledger head hash or blind-sealed placeholder.
+
+    Returns:
+        GeoJSON ``FeatureCollection`` dictionary with privacy and epistemic
+        flags attached.
+    """
     tmap = cartridge.tile_map()
     dmap = cartridge.defect_map()
     features: list[dict[str, Any]] = []
@@ -221,7 +319,9 @@ def export_geojson(
                     "authority_code": spec.authority_code,
                     "work_order_action": spec.work_order_action,
                     "receipt_hash": str(seam["receipt_hash"]),
-                    "stale_repair_risk": bool(seam.get("stale_repair_risk", False)),
+                    "stale_repair_risk": bool(
+                        seam.get("stale_repair_risk", False)
+                    ),
                     "raw_pii_stored": False,
                     "biometrics_required": False,
                     "certifies_zero_unknowns": False,
@@ -246,8 +346,18 @@ def export_geojson(
     }
 
 
-def export_csv(cartridge: Cartridge, verified_seams: list[dict[str, Any]]) -> str:
-    """Build RFC 4180 CSV work-order table for monotonically promoted Verified Seams."""
+def export_csv(
+    cartridge: Cartridge, verified_seams: list[dict[str, Any]]
+) -> str:
+    """Build an RFC 4180 CSV work-order table for promoted Verified Seams.
+
+    Args:
+        cartridge: Cartridge definition owning the verified seams.
+        verified_seams: Promoted seam records from the engine/ledger.
+
+    Returns:
+        CSV text containing one header row and one row per verified seam.
+    """
     tmap = cartridge.tile_map()
     dmap = cartridge.defect_map()
     buf = io.StringIO()
@@ -302,7 +412,23 @@ def build_work_order_digest(
     contested_tiles: list[dict[str, Any]],
     ledger_head_hash: str,
 ) -> dict[str, Any]:
-    """Generate a strict <400w Municipal/State Work-Order Digest."""
+    """Generate a strict under-400-word Municipal/State Work-Order Digest.
+
+    Args:
+        cartridge: Cartridge definition for the exported pack.
+        stats: Summary statistics dictionary from ``MetisEngine``.
+        verified_seams: Monotonically promoted verified seam records.
+        contested_tiles: Contested tile records awaiting tie-break or review.
+        ledger_head_hash: Public ledger head hash or blind-sealed placeholder.
+
+    Returns:
+        Dictionary containing digest metadata, word count, and rendered
+        Markdown text.
+
+    Raises:
+        CartridgeError: If the rendered digest reaches or exceeds
+            ``DIGEST_WORD_CAP`` words.
+    """
     dmap = cartridge.defect_map()
     tmap = cartridge.tile_map()
     max_listed = 6
@@ -311,20 +437,28 @@ def build_work_order_digest(
         tid = str(seam["tile_id"])
         lbl = str(seam["verified_label"])
         spec = dmap[lbl]
-        stale_note = " [STALE-REAUDIT]" if seam.get("stale_repair_risk") else ""
+        stale_note = (
+            " [STALE-REAUDIT]" if seam.get("stale_repair_risk") else ""
+        )
         seam_lines.append(
-            f"- {tid} ({tmap[tid].zone}): `{lbl}` [{spec.authority_code}] ep {seam['verified_epoch']}{stale_note}"
+            f"- {tid} ({tmap[tid].zone}): `{lbl}` [{spec.authority_code}] "
+            f"ep {seam['verified_epoch']}{stale_note}"
         )
     if len(verified_seams) > max_listed:
         seam_lines.append(
-            f"- Plus {len(verified_seams) - max_listed} additional verified seams in GeoJSON/CSV pack."
+            f"- Plus {len(verified_seams) - max_listed} additional verified "
+            "seams in GeoJSON/CSV pack."
         )
     if not seam_lines:
-        seam_lines.append("- None promoted yet. Blind consensus from two distinct walkers is required.")
+        seam_lines.append(
+            "- None promoted yet. Blind consensus from two distinct walkers "
+            "is required."
+        )
 
     contested_ids = [str(c["tile_id"]) for c in contested_tiles[:4]]
     contested_note = (
-        ", ".join(contested_ids) + (" (+more)" if len(contested_tiles) > 4 else "")
+        ", ".join(contested_ids)
+        + (" (+more)" if len(contested_tiles) > 4 else "")
         if contested_ids
         else "none"
     )
@@ -332,22 +466,49 @@ def build_work_order_digest(
     lines = [
         f"# {cartridge.export_pack_name} -- Work-Order Digest",
         "",
-        f"Authority: {cartridge.authority_reference}. Official claim tested: `{cartridge.official_claim_label}`.",
-        f"Ledger head: `{ledger_head_hash[:16]}` | Epoch: {stats['current_epoch']} | Monotonic r_to_w: {stats['r_to_w']}.",
+        (
+            f"Authority: {cartridge.authority_reference}. "
+            f"Official claim tested: `{cartridge.official_claim_label}`."
+        ),
+        (
+            f"Ledger head: `{ledger_head_hash[:16]}` | "
+            f"Epoch: {stats['current_epoch']} | "
+            f"Monotonic r_to_w: {stats['r_to_w']}."
+        ),
         "",
         "## Queue Summary",
-        f"- Verified Seams promoted: {stats['verified_seam']} / {stats['total_tiles']} tiles (stale flagged: {stats['stale_verified_seams']}).",
-        f"- Verified Compliant: {stats['verified_compliant']} | In Blind Audit: {stats['in_audit']} | Unchecked: {stats['unchecked']}.",
-        f"- Brine Contested: {stats['brine_contested']} ({contested_note}) | State-Rubric Ambiguity Counter: {stats['state_rubric_ambiguity_count']}.",
-        f"- Collusion-Flagged Quarantines: {stats['collusion_flagged']} (excluded from work orders pending outside auditor).",
+        (
+            f"- Verified Seams promoted: {stats['verified_seam']} / "
+            f"{stats['total_tiles']} tiles "
+            f"(stale flagged: {stats['stale_verified_seams']})."
+        ),
+        (
+            f"- Verified Compliant: {stats['verified_compliant']} | "
+            f"In Blind Audit: {stats['in_audit']} | "
+            f"Unchecked: {stats['unchecked']}."
+        ),
+        (
+            f"- Brine Contested: {stats['brine_contested']} "
+            f"({contested_note}) | State-Rubric Ambiguity Counter: "
+            f"{stats['state_rubric_ambiguity_count']}."
+        ),
+        (
+            f"- Collusion-Flagged Quarantines: {stats['collusion_flagged']} "
+            "(excluded from work orders pending outside auditor)."
+        ),
         "",
         "## Priority Work Orders",
         *seam_lines,
         "",
         "## What We Cannot Say",
-        "This digest reports only double-blind observations recorded on synthetic or coarse snapped public-asset IDs. "
-        "It cannot rule out unreported defects on unchecked or single-walker tiles, rotating fresh-ID Sybil rings without external anchoring, "
-        "or field repairs completed after the recorded epoch. Zero raw PII or biometrics are stored.",
+        (
+            "This digest reports only double-blind observations recorded on "
+            "synthetic or coarse snapped public-asset IDs. "
+            "It cannot rule out unreported defects on unchecked or "
+            "single-walker tiles, rotating fresh-ID Sybil rings without "
+            "external anchoring, or field repairs completed after the "
+            "recorded epoch. Zero raw PII or biometrics are stored."
+        ),
         "",
         "- `certifies_zero_unknowns: false`",
     ]
@@ -355,7 +516,8 @@ def build_work_order_digest(
     word_count = len(markdown.split())
     if word_count >= DIGEST_WORD_CAP:
         raise CartridgeError(
-            f"Generated Work-Order Digest exceeded <{DIGEST_WORD_CAP}w cap: {word_count} words."
+            f"Generated Work-Order Digest exceeded <{DIGEST_WORD_CAP}w cap: "
+            f"{word_count} words."
         )
     return {
         "cartridge_id": cartridge.cartridge_id,

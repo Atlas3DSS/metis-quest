@@ -1,0 +1,9 @@
+# Metis Quest runtime and offline test dependencies.
+#
+# Requires Python >= 3.10.
+# Runtime, CLI, HTTP server, SQLite Verified Ledger, adversarial simulator,
+# and unittest suite use only the Python standard library (zero third-party
+# runtime packages).
+#
+# Build-only dependency (declared in pyproject.toml for pip / wheel builds):
+#   setuptools>=68.0.0,<82.0.0

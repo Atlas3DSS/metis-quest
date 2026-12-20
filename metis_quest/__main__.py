@@ -1,4 +1,4 @@
-"""Module entrypoint for `python3 -m metis_quest`."""
+"""Module entrypoint for ``python3 -m metis_quest``."""
 
 from __future__ import annotations
 
